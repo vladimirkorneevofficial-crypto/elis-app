@@ -372,6 +372,34 @@
         copyBtn.textContent = "Копировать";
         copyBtn.onclick = () => navigator.clipboard?.writeText(text);
         acts.appendChild(copyBtn);
+                const upBtn = document.createElement("button");
+        upBtn.className = "mini-btn";
+        upBtn.textContent = "👍";
+        upBtn.onclick = () => {
+          fetch(`${API_BASE}/feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rating: "up", bot_reply: text }),
+          });
+          upBtn.textContent = "👍 ✓";
+        };
+
+        const downBtn = document.createElement("button");
+        downBtn.className = "mini-btn";
+        downBtn.textContent = "👎 Обучить";
+        downBtn.onclick = async () => {
+          const tip = prompt("Как Элис должна отвечать лучше в следующий раз?");
+          if (!tip) return;
+          await fetch(`${API_BASE}/feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rating: "down", comment: tip, bot_reply: text }),
+          });
+          downBtn.textContent = "Запомнила ✓";
+        };
+
+        acts.append(upBtn, downBtn);
+        
         box.appendChild(acts);
         div.appendChild(box);
       }
