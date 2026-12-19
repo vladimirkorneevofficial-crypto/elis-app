@@ -286,6 +286,7 @@
   <script>
     const API_BASE = "https://elis-ai-backend-1.onrender.com";
     let allMemories = [];
+    
 
     const viewChat = document.getElementById("viewChat");
     const viewMemory = document.getElementById("viewMemory");
@@ -545,7 +546,7 @@
 
 
     memSearch.addEventListener("input", () => renderMemories(memSearch.value));
-    document.getElementById("refreshMemBtn").onclick = loadMemories;
+  
     document.getElementById("checkHealthBtn").onclick = async () => {
       try {
         const r = await fetch(`${API_BASE}/health`);
@@ -557,6 +558,16 @@
     };
 
     loadMemories();
+    const refreshMemBtn = document.getElementById("refreshMemBtn");
+if (refreshMemBtn) {
+  refreshMemBtn.onclick = async () => {
+    const old = refreshMemBtn.textContent;
+    refreshMemBtn.textContent = "⏳...";
+    await loadMemories();
+    refreshMemBtn.textContent = old;
+  };
+      }
+          
       </script>
 </body>
 </html>
