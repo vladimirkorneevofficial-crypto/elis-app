@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ЭЛИС — Личный ИИ-помощник</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#060b14" />
+  <style>
+    :root {
+      --bg: #060b14;
+      --card: #0e1626;
+      --border: #1e2d45;
+      --accent: #38bdf8;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --user-bg: #12334d;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 16px; font-weight: 600; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--card);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hidden { display: none !important; }
+    .msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      line-height: 1.45;
+      font-size: 15px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      border: 1px solid #1e4b6e;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.system {
+      align-self: center;
+      font-size: 12px;
+      color: var(--muted);
+      background: transparent;
+      padding: 4px 8px;
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+    }
+    .composer input {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--accent); }
+    .composer button {
+      background: var(--accent);
+      color: #06131f;
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .composer button:disabled { opacity: 0.5; }
+    .mem-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .mem-del {
+      background: transparent;
+      border: 1px solid #4c1d24;
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .refresh-btn {
+      align-self: flex-start;
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ЭЛИС</h1>
+    <div class="tabs">
+      <button class="tab active" data-tab="chat">Чат</button>
+      <button class="tab" data-tab="memory">Память</button>
+    </div>
+  </header>
+
+  <main id="chatView">
+    <div class="msg bot">Привет! Я Элис. Чем могу помочь?</div>
+  </main>
+
+  <main id="memoryView" class="hidden">
+    <button class="refresh-btn" id="refreshMem">Обновить память</button>
+    <div id="memList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </main>
+
+  <form class="composer" id="chatForm">
+    <input id="msgInput" type="text" placeholder="Спросите Элис..." autocomplete="off" />
+    <button id="sendBtn" type="submit">➤</button>
+  </form>
+
+  <script>
+    const API_BASE = "https://elis-ai-backend-1.onrender.com";
+
+    const chatView = document.getElementById("chatView");
+    const memoryView = document.getElementById("memoryView");
+    const chatForm = document.getElementById("chatForm");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const memList = document.getElementById("memList");
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        const isChat = btn.dataset.tab === "chat";
+        chatView.classList.toggle("hidden", !isChat);
+        chatForm.classList.toggle("hidden", !isChat);
+        memoryView.classList.toggle("hidden", isChat);
+        if (!isChat) loadMemories();
+      });
+    });
+
+    function addMsg(text, type) {
+      const div = document.createElement("div");
+      div.className = `msg ${type}`;
+      div.textContent = text;
+      chatView.appendChild(div);
+      chatView.scrollTop = chatView.scrollHeight;
+      return div;
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      addMsg(text, "user");
+      msgInput.value = "";
+      sendBtn.disabled = true;
+
+      const waitMsg = addMsg("Элис думает...", "system");
+
+      try {
+        const res = await fetch(`${API_BASE}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json();
+        waitMsg.remove();
+        if (!res.ok) {
+          addMsg(data.detail || `Ошибка сервера: ${res.status}`, "bot");
+        } else {
+          addMsg(data.answer || data.reply || "Пустой ответ.", "bot");
+        }
+      } catch (err) {
+        waitMsg.remove();
+        addMsg("Не удалось связаться с сервером. Если он спал — подождите 30–50 секунд и повторите.", "bot");
+      } finally {
+        sendBtn.disabled = false;
+        msgInput.focus();
+      }
+    });
+
+    async function loadMemories() {
+      memList.innerHTML = '<div class="msg system">Загрузка фактов...</div>';
+      try {
+        const res = await fetch(`${API_BASE}/memories`);
+        const data = await res.json();
+        const items = data.memories || [];
+        if (!items.length) {
+          memList.innerHTML = '<div class="msg system">Пока ничего не сохранено.</div>';
+          return;
+        }
+        memList.innerHTML = "";
+        items.forEach((m) => {
+          const row = document.createElement("div");
+          row.className = "mem-item";
+          const txt = document.createElement("span");
+          txt.textContent = m.fact;
+          const del = document.createElement("button");
+          del.className = "mem-del";
+          del.textContent = "Удалить";
+          del.onclick = async () => {
+            await fetch(`${API_BASE}/memories/${m.id}`, { method: "DELETE" });
+            loadMemories();
+          };
+          row.append(txt, del);
+          memList.appendChild(row);
+        });
+      } catch {
+        memList.innerHTML = '<div class="msg system">Ошибка загрузки памяти.</div>';
+      }
+    }
+
+    document.getElementById("refreshMem").addEventListener("click", loadMemories);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
