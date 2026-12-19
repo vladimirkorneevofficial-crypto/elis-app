@@ -99,16 +99,27 @@
     }
     .msg {
       max-width: 88%; padding: 11px 14px; border-radius: 16px;
-      font-size: 14.5px; line-height: 1.48; white-space: pre-wrap; word-wrap: break-word;
+      font-size: 14.5px; line-height: 1.48; word-wrap: break-word;
     }
     .msg.user {
       align-self: flex-end;
       background: linear-gradient(135deg, #0284c7, #4f46e5);
       border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
     }
     .msg.bot {
       align-self: flex-start; background: var(--surface);
       border: 1px solid var(--border); border-bottom-left-radius: 4px;
+    }
+    .msg-body p { margin: 0 0 8px; }
+    .msg-body p:last-child { margin-bottom: 0; }
+    .msg-body h2 { font-size: 16px; margin: 4px 0 8px; color: #e2e8f0; }
+    .msg-body h3 { font-size: 15px; margin: 4px 0 6px; color: #cbd5e1; }
+    .msg-body ul { margin: 4px 0 8px 18px; }
+    .msg-body li { margin-bottom: 4px; }
+    .msg-body code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px; border-radius: 5px; font-size: 13px;
     }
     .verify-box {
       margin-top: 10px; padding: 9px 11px; border-radius: 11px;
@@ -117,7 +128,7 @@
     }
     .verify-ok { color: var(--ok); font-weight: 600; }
     .verify-actions {
-      display: flex; gap: 8px; margin-top: 6px;
+      display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap;
     }
     .mini-btn {
       background: rgba(56, 189, 248, 0.12); border: 1px solid var(--border);
@@ -199,7 +210,7 @@
   <header>
     <div class="brand">
       <div class="avatar-container">
-        <img src="1797712849495.jpg" alt="Элис" class="avatar-img        
+        <img src="1797712849495.jpg" alt="Элис" class="avatar-img" />
         <div class="avatar-online"></div>
       </div>
       <div>
@@ -218,7 +229,7 @@
 
   <!-- Экран 1: Чат -->
   <main id="viewChat">
-    <div class="msg bot">Привет, Владимир! Я Элис. Мои модули, память и API подключены — чем займёмся?</div>
+    <div class="msg bot"><div class="msg-body">Привет, Владимир! Я Элис. Мои модули, память и API подключены — чем займёмся?</div></div>
   </main>
 
   <!-- Экран 2: База знаний / Память -->
@@ -288,6 +299,57 @@
     const memCountPill = document.getElementById("memCountPill");
     const memSearch = document.getElementById("memSearch");
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatInline(str) {
+      return escapeHtml(str)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
+    function renderMarkdown(text) {
+      const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+      let html = "";
+      let inList = false;
+
+      const closeList = () => {
+        if (inList) {
+          html += "</ul>";
+          inList = false;
+        }
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/^###\s+/.test(trimmed)) {
+          closeList();
+          html += `<h3>${formatInline(trimmed.replace(/^###\s+/, ""))}</h3>`;
+        } else if (/^##\s+/.test(trimmed)) {
+          closeList();
+          html += `<h2>${formatInline(trimmed.replace(/^##\s+/, ""))}</h2>`;
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          if (!inList) {
+            html += "<ul>";
+            inList = true;
+          }
+          html += `<li>${formatInline(trimmed.replace(/^[-*]\s+/, ""))}</li>`;
+        } else if (!trimmed) {
+          closeList();
+        } else {
+          closeList();
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+      closeList();
+      return html;
+    }
+
     // Навигация
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -333,7 +395,16 @@
     function addMsg(text, type, withVerify = false) {
       const div = document.createElement("div");
       div.className = `msg ${type}`;
-      div.textContent = text;
+
+      const body = document.createElement("div");
+      body.className = "msg-body";
+      if (type === "bot") {
+        body.innerHTML = renderMarkdown(text);
+      } else {
+        body.textContent = text;
+      }
+      div.appendChild(body);
+
       if (withVerify) {
         const box = document.createElement("div");
         box.className = "verify-box";
@@ -348,8 +419,8 @@
         copyBtn.className = "mini-btn";
         copyBtn.textContent = "Копировать";
         copyBtn.onclick = () => navigator.clipboard?.writeText(text);
-        acts.appendChild(copyBtn);
-                const upBtn = document.createElement("button");
+
+        const upBtn = document.createElement("button");
         upBtn.className = "mini-btn";
         upBtn.textContent = "👍";
         upBtn.onclick = () => {
@@ -375,8 +446,7 @@
           downBtn.textContent = "Запомнила ✓";
         };
 
-        acts.append(upBtn, downBtn);
-        
+        acts.append(copyBtn, upBtn, downBtn);
         box.appendChild(acts);
         div.appendChild(box);
       }
@@ -470,7 +540,8 @@
     };
 
     loadMemories();
-    
-  </script>
+      </script>
 </body>
 </html>
+
+  
