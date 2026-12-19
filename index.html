@@ -45,18 +45,29 @@
       z-index: 10;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; color: #04070f; font-size: 16px;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    .avatar-container {
       position: relative;
+      width: 40px;
+      height: 40px;
     }
-    .avatar::after {
-      content: ""; position: absolute; right: 0; bottom: 0;
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--ok); border: 2px solid #060b16;
+    .avatar-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      object-fit: cover;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      border: 1px solid var(--border);
+    }
+    .avatar-online {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+      border: 2px solid #04070f;
     }
     .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
     .brand span { font-size: 11px; color: var(--ok); display: block; }
@@ -138,7 +149,7 @@
       color: #04070f; font-weight: 800; font-size: 16px;
     }
 
-    /* Карточки для экранов Память и Источники */
+    /* Карточки Память и Источники */
     .card {
       background: var(--surface); border: 1px solid var(--border-soft);
       border-radius: 15px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
@@ -187,7 +198,33 @@
 <body>
   <header>
     <div class="brand">
-      <div class="avatar">Э</div>
+      <div class="avatar-container">
+        <!-- SVG-плейсхолдер кибер-аватара Элис -->
+        <svg class="avatar-img" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="cyber" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#6366f1"/>
+            </linearGradient>
+            <radialGradient id="skin" cx="50%" cy="40%" r="50%">
+              <stop offset="0%" stop-color="#fbcfe8"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="48" fill="#090d16" stroke="url(#cyber)" stroke-width="2"/>
+          <path d="M50,22 C34,22 30,35 30,50 C30,68 38,78 50,78 C62,78 70,68 70,50 C70,35 66,22 50,22 Z" fill="url(#skin)" opacity="0.85"/>
+          <path d="M30,38 C35,22 65,22 70,38 C75,52 68,64 66,74 C62,70 50,72 34,74 C32,64 25,52 30,38 Z" fill="#0d0d1a" opacity="0.9"/>
+          <circle cx="43" cy="48" r="4" fill="#38bdf8"/>
+          <circle cx="43" cy="48" r="1.5" fill="#fff"/>
+          <circle cx="57" cy="48" r="4" fill="#38bdf8"/>
+          <circle cx="57" cy="48" r="1.5" fill="#fff"/>
+          <path d="M44,58 Q50,61 56,58" stroke="#38bdf8" stroke-width="2" fill="none"/>
+          <path d="M36,36 L36,52 L31,52" stroke="#38bdf8" stroke-width="1.2" fill="none" opacity="0.8"/>
+          <path d="M64,36 L64,52 L69,52" stroke="#38bdf8" stroke-width="1.2" fill="none" opacity="0.8"/>
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 2" opacity="0.6"/>
+        </svg>
+        <div class="avatar-online"></div>
+      </div>
       <div>
         <h1>ЭЛИС</h1>
         <span>в сети • Neon DB подключена</span>
@@ -296,7 +333,7 @@
       });
     });
 
-    // Прикрепление файла (вставляет имя/текст в запрос)
+    // Прикрепление файла
     document.getElementById("attachBtn").onclick = () => document.getElementById("fileInput").click();
     document.getElementById("fileInput").onchange = (e) => {
       const f = e.target.files[0];
@@ -429,82 +466,6 @@
 
     loadMemories();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-  </script>
-</body>
-</html>
-;
-      return div;
-    }
-
-    chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = msgInput.value.trim();
-      if (!text) return;
-
-      addMsg(text, "user");
-      msgInput.value = "";
-      sendBtn.disabled = true;
-
-      const waitMsg = addMsg("Элис печатает...", "system");
-
-      try {
-        const res = await fetch(`${API_BASE}/chat`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text }),
-        });
-        const data = await res.json();
-        waitMsg.remove();
-        if (!res.ok) {
-          addMsg(data.detail || `Ошибка сервера: ${res.status}`, "bot");
-        } else {
-          addMsg(data.answer || data.reply || "Пустой ответ.", "bot");
-        }
-      } catch (err) {
-        waitMsg.remove();
-        addMsg("Не удалось связаться с сервером. Если он спал — подождите 30–50 секунд и повторите.", "bot");
-      } finally {
-        sendBtn.disabled = false;
-        msgInput.focus();
-      }
-    });
-
-    async function loadMemories() {
-      memList.innerHTML = '<div class="msg system">Загрузка фактов...</div>';
-      try {
-        const res = await fetch(`${API_BASE}/memories`);
-        const data = await res.json();
-        const items = data.memories || [];
-        if (!items.length) {
-          memList.innerHTML = '<div class="msg system">Пока ничего не сохранено.</div>';
-          return;
-        }
-        memList.innerHTML = "";
-        items.forEach((m) => {
-          const row = document.createElement("div");
-          row.className = "mem-item";
-          const txt = document.createElement("span");
-          txt.textContent = m.fact;
-          const del = document.createElement("button");
-          del.className = "mem-del";
-          del.textContent = "Удалить";
-          del.onclick = async () => {
-            await fetch(`${API_BASE}/memories/${m.id}`, { method: "DELETE" });
-            loadMemories();
-          };
-          row.append(txt, del);
-          memList.appendChild(row);
-        });
-      } catch {
-        memList.innerHTML = '<div class="msg system">Ошибка загрузки памяти.</div>';
-      }
-    }
-
-    document.getElementById("refreshMem").addEventListener("click", loadMemories);
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
   </script>
 </body>
 </html>
