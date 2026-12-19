@@ -5,89 +5,189 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ЭЛИС — Личный ИИ-помощник</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#060b14" />
+  <meta name="theme-color" content="#050811" />
   <style>
     :root {
-      --bg: #060b14;
-      --card: #0e1626;
-      --border: #1e2d45;
+      --bg: #050811;
+      --card: rgba(14, 22, 38, 0.85);
+      --glass: rgba(18, 29, 51, 0.72);
+      --border: rgba(56, 189, 248, 0.16);
       --accent: #38bdf8;
-      --text: #e2e8f0;
+      --accent2: #818cf8;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --user-bg: #12334d;
       --danger: #f87171;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 90%, rgba(129, 140, 248, 0.14), transparent 40%),
+        var(--bg);
       color: var(--text);
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
+
     header {
-      padding: 12px 16px;
-      background: var(--card);
+      padding: 12px 14px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
     }
-    header h1 { font-size: 16px; font-weight: 600; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #050811;
+      position: relative;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .avatar::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid #0b1220;
+    }
+
+    .brand-info h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-info span {
+      font-size: 11px;
+      color: #38bdf8;
+      display: block;
+    }
+
     .tabs {
       display: flex;
-      gap: 6px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
+      gap: 4px;
+      background: rgba(5, 8, 17, 0.7);
+      padding: 3px;
+      border-radius: 11px;
       border: 1px solid var(--border);
     }
+
     .tab {
       background: transparent;
       color: var(--muted);
       border: none;
       padding: 6px 12px;
-      border-radius: 7px;
+      border-radius: 8px;
       font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
+      transition: 0.2s;
     }
+
     .tab.active {
-      background: var(--card);
-      color: var(--accent);
-      font-weight: 600;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 14px 4px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip:active {
+      transform: scale(0.96);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
+      padding: 12px 14px 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
+
     .hidden { display: none !important; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .msg {
       max-width: 86%;
-      padding: 10px 14px;
-      border-radius: 14px;
-      line-height: 1.45;
+      padding: 11px 14px;
+      border-radius: 16px;
+      line-height: 1.48;
       font-size: 15px;
       white-space: pre-wrap;
       word-wrap: break-word;
+      animation: fadeUp 0.22s ease-out;
     }
+
     .msg.user {
       align-self: flex-end;
-      background: var(--user-bg);
-      border: 1px solid #1e4b6e;
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      color: #ffffff;
       border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.25);
     }
+
     .msg.bot {
       align-self: flex-start;
       background: var(--card);
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
+
     .msg.system {
       align-self: center;
       font-size: 12px;
@@ -95,96 +195,158 @@
       background: transparent;
       padding: 4px 8px;
     }
+
+    .composer-wrap {
+      padding: 10px 12px 12px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+    }
+
     .composer {
       display: flex;
       gap: 8px;
-      padding: 10px 12px;
-      background: var(--card);
-      border-top: 1px solid var(--border);
+      align-items: center;
+      background: rgba(5, 8, 17, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px 5px 5px 14px;
+      transition: border-color 0.2s;
     }
+
+    .composer:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+
     .composer input {
       flex: 1;
-      background: var(--bg);
+      background: transparent;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
+      border: none;
       font-size: 15px;
       outline: none;
+      padding: 8px 0;
     }
-    .composer input:focus { border-color: var(--accent); }
+
     .composer button {
-      background: var(--accent);
-      color: #06131f;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       border: none;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-weight: 700;
-      font-size: 15px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #050811;
+      font-size: 17px;
+      font-weight: 800;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+      flex-shrink: 0;
     }
-    .composer button:disabled { opacity: 0.5; }
-    .mem-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+
+    .composer button:active { transform: scale(0.94); }
+    .composer button:disabled { opacity: 0.45; }
+
+    .mem-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      font-size: 14px;
+      margin-bottom: 4px;
     }
+
+    .mem-header h2 {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .refresh-btn {
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mem-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      animation: fadeUp 0.2s ease-out;
+    }
+
     .mem-del {
-      background: transparent;
-      border: 1px solid #4c1d24;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.35);
       color: var(--danger);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 6px 10px;
       font-size: 12px;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .refresh-btn {
-      align-self: flex-start;
-      background: var(--card);
-      color: var(--accent);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 13px;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
   <header>
-    <h1>ЭЛИС</h1>
+    <div class="brand">
+      <div class="avatar">Э</div>
+      <div class="brand-info">
+        <h1>ЭЛИС</h1>
+        <span>в сети • память активна</span>
+      </div>
+    </div>
     <div class="tabs">
       <button class="tab active" data-tab="chat">Чат</button>
       <button class="tab" data-tab="memory">Память</button>
     </div>
   </header>
 
+  <div class="chips" id="chipsBar">
+    <button class="chip" data-q="Что ты обо мне помнишь?">🧠 Что ты помнишь?</button>
+    <button class="chip" data-q="Помоги спланировать день">📅 План на день</button>
+    <button class="chip" data-q="Дай идею для проекта Элис">💡 Идея для Элис</button>
+  </div>
+
   <main id="chatView">
-    <div class="msg bot">Привет! Я Элис. Чем могу помочь?</div>
+    <div class="msg bot">Привет, Владимир! Я Элис. Всё подключено, память работает — о чём поговорим?</div>
   </main>
 
   <main id="memoryView" class="hidden">
-    <button class="refresh-btn" id="refreshMem">Обновить память</button>
+    <div class="mem-header">
+      <h2>Сохранённые факты</h2>
+      <button class="refresh-btn" id="refreshMem">Обновить</button>
+    </div>
     <div id="memList" style="display:flex;flex-direction:column;gap:8px;"></div>
   </main>
 
-  <form class="composer" id="chatForm">
-    <input id="msgInput" type="text" placeholder="Спросите Элис..." autocomplete="off" />
-    <button id="sendBtn" type="submit">➤</button>
-  </form>
+  <div class="composer-wrap" id="composerWrap">
+    <form class="composer" id="chatForm">
+      <input id="msgInput" type="text" placeholder="Напишите Элис..." autocomplete="off" />
+      <button id="sendBtn" type="submit">➤</button>
+    </form>
+  </div>
 
   <script>
     const API_BASE = "https://elis-ai-backend-1.onrender.com";
 
     const chatView = document.getElementById("chatView");
     const memoryView = document.getElementById("memoryView");
+    const chipsBar = document.getElementById("chipsBar");
+    const composerWrap = document.getElementById("composerWrap");
     const chatForm = document.getElementById("chatForm");
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
@@ -196,9 +358,17 @@
         btn.classList.add("active");
         const isChat = btn.dataset.tab === "chat";
         chatView.classList.toggle("hidden", !isChat);
-        chatForm.classList.toggle("hidden", !isChat);
+        chipsBar.classList.toggle("hidden", !isChat);
+        composerWrap.classList.toggle("hidden", !isChat);
         memoryView.classList.toggle("hidden", isChat);
         if (!isChat) loadMemories();
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        msgInput.value = chip.dataset.q;
+        chatForm.dispatchEvent(new Event("submit"));
       });
     });
 
@@ -220,7 +390,7 @@
       msgInput.value = "";
       sendBtn.disabled = true;
 
-      const waitMsg = addMsg("Элис думает...", "system");
+      const waitMsg = addMsg("Элис печатает...", "system");
 
       try {
         const res = await fetch(`${API_BASE}/chat`, {
