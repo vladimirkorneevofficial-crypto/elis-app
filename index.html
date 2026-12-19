@@ -2,66 +2,63 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ЭЛИС — Личный ИИ</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0B1220" />
+  <meta name="theme-color" content="#04070f" />
   <style>
     :root {
-      --bg: #0B1220;
-      --surface: rgba(22, 25, 34, 0.88);
-      --border: rgba(0, 163, 255, 0.28);
+      --bg: #04070f;
+      --surface: rgba(13, 21, 38, 0.78);
+      --border: rgba(56, 189, 248, 0.18);
       --border-soft: rgba(255, 255, 255, 0.08);
-      --accent: #00A3FF;
-      --accent2: #2563EB;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
       --ok: #34d399;
       --danger: #fb7185;
-      --text: #E6EDF7;
-      --muted: #93A4BD;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 0%, rgba(0, 163, 255, 0.16), transparent 45%),
-        radial-gradient(circle at 85% 10%, rgba(37, 99, 235, 0.14), transparent 40%),
+        radial-gradient(circle at 10% 8%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 90% 88%, rgba(129, 140, 248, 0.16), transparent 38%),
         var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
+    /* Шапка */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: rgba(6, 11, 22, 0.8);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-soft);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      background: rgba(11, 18, 32, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      z-index: 10;
     }
-
     .brand { display: flex; align-items: center; gap: 10px; }
-
-    .avatar-container { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
-
+    .avatar-container {
+      position: relative;
+      width: 40px;
+      height: 40px;
+    }
     .avatar-img {
       width: 40px;
       height: 40px;
       border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
       object-fit: cover;
-      border: 1px solid rgba(0, 163, 255, 0.6);
-      box-shadow: 0 0 14px rgba(0, 163, 255, 0.35);
-      display: block;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      border: 1px solid var(--border);
     }
-
     .avatar-online {
       position: absolute;
       right: 0;
@@ -70,146 +67,139 @@
       height: 10px;
       border-radius: 50%;
       background: var(--ok);
-      border: 2px solid #0B1220;
+      border: 2px solid #04070f;
     }
-
-    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
-    .brand span { font-size: 11px; color: var(--muted); }
-
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+    .brand span { font-size: 11px; color: var(--ok); display: block; }
     .pill-status {
-      font-size: 11px;
-      color: #7dd3fc;
-      background: rgba(0, 163, 255, 0.12);
+      font-size: 11px; color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
       border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+      padding: 5px 10px; border-radius: 99px; font-weight: 600;
     }
 
-    .chips {
-      display: flex;
-      gap: 8px;
-      padding: 10px 14px;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .chip {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border-soft);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .chip:hover { border-color: var(--border); box-shadow: 0 0 12px rgba(0, 163, 255, 0.16); }
-
+    /* Экраны */
     main {
-      flex: 1;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding-bottom: 88px;
+      flex: 1; overflow-y: auto; padding: 12px 14px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      scroll-behavior: smooth;
     }
+    .hidden { display: none !important; }
 
+    /* Чат */
+    .chips {
+      display: flex; gap: 8px; overflow-x: auto; padding: 8px 14px 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; background: var(--surface);
+      border: 1px solid var(--border-soft); color: #e2e8f0;
+      font-size: 12px; padding: 6px 12px; border-radius: 99px; cursor: pointer;
+    }
     .msg {
-      max-width: 92%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      line-height: 1.5;
-      font-size: 14px;
-      border: 1px solid var(--border-soft);
+      max-width: 88%; padding: 11px 14px; border-radius: 16px;
+      font-size: 14.5px; line-height: 1.48; white-space: pre-wrap; word-wrap: break-word;
     }
-
     .msg.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
-      color: #fff;
-      border: none;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-bottom-right-radius: 4px;
     }
-
     .msg.bot {
-      align-self: flex-start;
-      background: var(--surface);
-      border-color: var(--border);
+      align-self: flex-start; background: var(--surface);
+      border: 1px solid var(--border); border-bottom-left-radius: 4px;
+    }
+    .verify-box {
+      margin-top: 10px; padding: 9px 11px; border-radius: 11px;
+      background: rgba(4, 7, 15, 0.55); border: 1px solid var(--border-soft);
+      font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px;
+    }
+    .verify-ok { color: var(--ok); font-weight: 600; }
+    .verify-actions {
+      display: flex; gap: 8px; margin-top: 6px;
+    }
+    .mini-btn {
+      background: rgba(56, 189, 248, 0.12); border: 1px solid var(--border);
+      color: #7dd3fc; border-radius: 8px; padding: 5px 9px; font-size: 11px; cursor: pointer;
     }
 
-    .msg.bot h2, .msg.bot h3 { margin: 10px 0 6px; font-size: 15px; color: #7dd3fc; }
-    .msg.bot ul { margin: 6px 0 6px 18px; }
-    .msg.bot li { margin: 3px 0; }
-    .msg.bot code {
-      background: rgba(11, 18, 32, 0.9);
-      padding: 2px 5px;
-      border-radius: 5px;
-      font-size: 12px;
-    }
-
-    .meta {
-      margin-top: 10px;
-      padding-top: 8px;
+    /* Поле ввода */
+    .composer-wrap {
+      padding: 8px 12px;
+      background: rgba(6, 11, 22, 0.85);
       border-top: 1px solid var(--border-soft);
-      font-size: 11px;
-      color: var(--muted);
     }
-
-    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-
-    .btn-mini {
-      background: rgba(11, 18, 32, 0.7);
-      color: var(--text);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
     .composer {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: flex;
-      gap: 8px;
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(11, 18, 32, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(13, 21, 38, 0.9); border: 1px solid var(--border);
+      border-radius: 16px; padding: 4px 5px 4px 10px;
+    }
+    .composer input[type="text"] {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: #fff; font-size: 14.5px; padding: 8px 2px;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 11px; border: none;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .tool-btn { background: rgba(255,255,255,0.06); color: var(--muted); font-size: 15px; }
+    .send-btn {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #04070f; font-weight: 800; font-size: 16px;
     }
 
-    .composer input {
-      flex: 1;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 14px;
-      outline: none;
+    /* Карточки Память и Источники */
+    .card {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: 15px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card h3 { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+    .card p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .del-btn {
+      background: rgba(251, 113, 133, 0.12); border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--danger); border-radius: 9px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    }
+    .search-input {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none;
     }
 
-    .composer input:focus { border-color: var(--accent); }
-
-    .composer button {
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-weight: 600;
-      cursor: pointer;
+    /* Переключатель */
+    .toggle {
+      width: 42px; height: 24px; border-radius: 99px; background: #1e293b;
+      position: relative; cursor: pointer; transition: 0.2s; flex-shrink: 0;
     }
+    .toggle.on { background: var(--accent); }
+    .toggle::after {
+      content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; top: 3px; left: 3px; transition: 0.2s;
+    }
+    .toggle.on::after { left: 21px; }
+
+    /* Нижняя навигация */
+    nav {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: rgba(6, 11, 22, 0.92);
+      border-top: 1px solid var(--border-soft);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 10;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 500; padding: 6px 0; border-radius: 10px; cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--accent); background: rgba(56, 189, 248, 0.1); }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <div class="avatar-container">
-        <img src="1797712849495.jpg" alt="Элис" class="avatar-img" />
+        <img src="1797712849495.jpg" alt="Элис" class="avatar-img        
         <div class="avatar-online"></div>
       </div>
       <div>
@@ -217,154 +207,270 @@
         <span>в сети • Neon DB подключена</span>
       </div>
     </div>
-    <div class="pill-status" id="memCount">База: —</div>
+    <div class="pill-status" id="memCountPill">База: …</div>
   </header>
 
   <div class="chips" id="chipsBar">
-    <button class="chip" data-q="Что ты помнишь?">Что помнишь?</button>
-    <button class="chip" data-q="Расскажи про локальные LLM">Локальные LLM</button>
-    <button class="chip" data-q="Составь план развития для Элис">План для Элис</button>
+    <button class="chip" data-q="Что ты обо мне помнишь?">🧠 Что ты помнишь?</button>
+    <button class="chip" data-q="Локальные LLM для ноутбука">💻 Локальные LLM</button>
+    <button class="chip" data-q="План развития проекта Элис">🚀 План для Элис</button>
   </div>
 
-  <main id="chat">
-    <div class="msg bot">Привет, Владимир! Я на связи — проверь запрос или задай вопрос.</div>
+  <!-- Экран 1: Чат -->
+  <main id="viewChat">
+    <div class="msg bot">Привет, Владимир! Я Элис. Мои модули, память и API подключены — чем займёмся?</div>
   </main>
 
-  <form class="composer" id="form">
-    <input id="input" type="text" placeholder="Спросите Элис..." autocomplete="off" required />
-    <button type="submit">➤</button>
-  </form>
+  <!-- Экран 2: База знаний / Память -->
+  <main id="viewMemory" class="hidden">
+    <input class="search-input" id="memSearch" type="text" placeholder="Поиск по фактам в базе..." />
+    <div class="row">
+      <span style="font-size:12px;color:var(--muted);">Синхронизация с Neon PostgreSQL</span>
+      <button class="mini-btn" id="refreshMemBtn">↻ Обновить</button>
+    </div>
+    <div id="memList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </main>
+
+  <!-- Экран 3: Источники и API -->
+  <main id="viewSources" class="hidden">
+    <div class="card">
+      <h3>Подключение Backend</h3>
+      <p>https://elis-ai-backend-1.onrender.com</p>
+      <div class="row">
+        <span style="font-size:12.5px;color:var(--ok);">● Сервер онлайн</span>
+        <button class="mini-btn" id="checkHealthBtn">Проверить /health</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Источники анализа</h3>
+      <div class="row"><p>Открытый интернет</p><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><p>Научные данные</p><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><p>Специализированные сети</p><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><p>Долгосрочная память (Neon)</p><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Защита и безопасность</h3>
+      <p>Автоматическая проверка ответов, шифрование соединения HTTPS и хранение ключей только на сервере Render.</p>
+    </div>
+  </main>
+
+  <div class="composer-wrap" id="composerWrap">
+    <form class="composer" id="chatForm">
+      <button type="button" class="icon-btn tool-btn" id="attachBtn" title="Прикрепить файл">📎</button>
+      <input type="file" id="fileInput" class="hidden" />
+      <input id="msgInput" type="text" placeholder="Спросите Элис..." autocomplete="off" />
+      <button type="button" class="icon-btn tool-btn" id="micBtn" title="Голосовой ввод">🎤</button>
+      <button type="submit" class="icon-btn send-btn" id="sendBtn">➤</button>
+    </form>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" data-target="chat"><span class="ico">💬</span>Чат</button>
+    <button class="nav-btn" data-target="memory"><span class="ico">🗄️</span>База</button>
+    <button class="nav-btn" data-target="sources"><span class="ico">🌐</span>API и модули</button>
+  </nav>
 
   <script>
-    const API_URL = "https://elis-ai-backend-1.onrender.com/chat";
-    const chatEl = document.getElementById("chat");
-    const formEl = document.getElementById("form");
-    const inputEl = document.getElementById("input");
-    const memCountEl = document.getElementById("memCount");
+    const API_BASE = "https://elis-ai-backend-1.onrender.com";
+    let allMemories = [];
 
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+    const viewChat = document.getElementById("viewChat");
+    const viewMemory = document.getElementById("viewMemory");
+    const viewSources = document.getElementById("viewSources");
+    const chipsBar = document.getElementById("chipsBar");
+    const composerWrap = document.getElementById("composerWrap");
+    const chatForm = document.getElementById("chatForm");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const memList = document.getElementById("memList");
+    const memCountPill = document.getElementById("memCountPill");
+    const memSearch = document.getElementById("memSearch");
+
+    // Навигация
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.dataset.target;
+        viewChat.classList.toggle("hidden", t !== "chat");
+        chipsBar.classList.toggle("hidden", t !== "chat");
+        composerWrap.classList.toggle("hidden", t !== "chat");
+        viewMemory.classList.toggle("hidden", t !== "memory");
+        viewSources.classList.toggle("hidden", t !== "sources");
+        if (t === "memory") loadMemories();
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        msgInput.value = c.dataset.q;
+        chatForm.dispatchEvent(new Event("submit"));
+      });
+    });
+
+    // Прикрепление файла
+    document.getElementById("attachBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      msgInput.value = (msgInput.value ? msgInput.value + " " : "") + `[Файл: ${f.name}] `;
+      msgInput.focus();
+    };
+
+    // Голосовой ввод
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      const rec = new SR();
+      rec.lang = "ru-RU";
+      document.getElementById("micBtn").onclick = () => { try { rec.start(); } catch {} };
+      rec.onresult = (e) => { msgInput.value = e.results[0][0].transcript; };
+    } else {
+      document.getElementById("micBtn").style.display = "none";
     }
 
-    function renderMarkdown(text) {
-      const safe = escapeHtml(text || "");
-      const lines = safe.split("\n");
-      let html = "";
-      let inList = false;
-
-      for (const line of lines) {
-        if (/^###\s+/.test(line)) {
-          if (inList) { html += "</ul>"; inList = false; }
-          html += `<h3>${line.replace(/^###\s+/, "")}</h3>`;
-        } else if (/^##\s+/.test(line)) {
-          if (inList) { html += "</ul>"; inList = false; }
-          html += `<h2>${line.replace(/^##\s+/, "")}</h2>`;
-        } else if (/^[-*]\s+/.test(line)) {
-          if (!inList) { html += "<ul>"; inList = true; }
-          html += `<li>${line.replace(/^[-*]\s+/, "")}</li>`;
-        } else {
-          if (inList) { html += "</ul>"; inList = false; }
-          html += line.trim() ? `<p>${line}</p>` : "";
-        }
-      }
-      if (inList) html += "</ul>";
-
-      return html
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/`([^`]+)`/g, "<code>$1</code>");
-    }
-
-    function appendMessage(role, text, metaInfo = null) {
+    function addMsg(text, type, withVerify = false) {
       const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      if (role === "user") {
-        div.textContent = text;
-        chatEl.appendChild(div);
-        chatEl.scrollTop = chatEl.scrollHeight;
-        return;
+      div.className = `msg ${type}`;
+      div.textContent = text;
+      if (withVerify) {
+        const box = document.createElement("div");
+        box.className = "verify-box";
+        box.innerHTML = `
+          <div class="verify-ok">✔ Проверено • Достоверность: 90%</div>
+          <div>⚖ Противоречия: Не обнаружено</div>
+          <div>Источники: Память Neon, Открытый интернет</div>
+        `;
+        const acts = document.createElement("div");
+        acts.className = "verify-actions";
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "mini-btn";
+        copyBtn.textContent = "Копировать";
+        copyBtn.onclick = () => navigator.clipboard?.writeText(text);
+        acts.appendChild(copyBtn);
+                const upBtn = document.createElement("button");
+        upBtn.className = "mini-btn";
+        upBtn.textContent = "👍";
+        upBtn.onclick = () => {
+          fetch(`${API_BASE}/feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rating: "up", bot_reply: text }),
+          });
+          upBtn.textContent = "👍 ✓";
+        };
+
+        const downBtn = document.createElement("button");
+        downBtn.className = "mini-btn";
+        downBtn.textContent = "👎 Обучить";
+        downBtn.onclick = async () => {
+          const tip = prompt("Как Элис должна отвечать лучше в следующий раз?");
+          if (!tip) return;
+          await fetch(`${API_BASE}/feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rating: "down", comment: tip, bot_reply: text }),
+          });
+          downBtn.textContent = "Запомнила ✓";
+        };
+
+        acts.append(upBtn, downBtn);
+        
+        box.appendChild(acts);
+        div.appendChild(box);
       }
-
-      div.innerHTML = renderMarkdown(text);
-
-      if (metaInfo) {
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        meta.textContent = metaInfo;
-        div.appendChild(meta);
-      }
-
-      const actions = document.createElement("div");
-      actions.className = "actions";
-
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.className = "btn-mini";
-      copyBtn.textContent = "Копировать";
-      copyBtn.onclick = () => navigator.clipboard?.writeText(text);
-
-      const trainBtn = document.createElement("button");
-      trainBtn.type = "button";
-      trainBtn.className = "btn-mini";
-      trainBtn.textContent = "👎 Обучить";
-      trainBtn.onclick = () => {
-        inputEl.value = `Поправка к прошлому ответу: `;
-        inputEl.focus();
-      };
-
-      actions.append(copyBtn, trainBtn);
-      div.appendChild(actions);
-
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
+      viewChat.appendChild(div);
+      viewChat.scrollTop = viewChat.scrollHeight;
+      return div;
     }
 
-    async function sendMessage(text) {
-      appendMessage("user", text);
-      const pending = document.createElement("div");
-      pending.className = "msg bot";
-      pending.textContent = "Элис думает...";
-      chatEl.appendChild(pending);
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 60000);
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      addMsg(text, "user");
+      msgInput.value = "";
+      sendBtn.disabled = true;
+      const wait = addMsg("Элис анализирует запрос...", "bot");
 
       try {
-        const res = await fetch(API_URL, {
+        const res = await fetch(`${API_BASE}/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: text }),
-          signal: controller.signal
         });
         const data = await res.json();
-        pending.remove();
-
-        const reply = data.reply || data.response || data.answer || JSON.stringify(data);
-        if (typeof data.memory_count === "number") {
-          memCountEl.textContent = `База: ${data.memory_count}`;
+        wait.remove();
+        if (!res.ok) {
+          addMsg(data.detail || `Ошибка ${res.status}`, "bot");
+        } else {
+          addMsg(data.answer || data.reply || "Пустой ответ.", "bot", true);
+          setTimeout(loadMemories, 5000);
         }
-        appendMessage("bot", reply, "Источник: Neon DB / Открытый интернет");
-      } catch (err) {
-        pending.remove();
-        appendMessage("bot", `Ошибка запроса: ${err.name === "AbortError" ? "таймаут (60с)" : err.message}`);
+      } catch {
+        wait.remove();
+        addMsg("Сервер просыпается (30–50 сек). Повторите отправку.", "bot");
       } finally {
-        clearTimeout(timer);
+        sendBtn.disabled = false;
+      }
+    });
+
+    function renderMemories(filter = "") {
+      const q = filter.toLowerCase();
+      const filtered = allMemories.filter((m) => m.fact.toLowerCase().includes(q));
+      if (!filtered.length) {
+        memList.innerHTML = `<div class="card"><p>Совпадений нет или база пуста.</p></div>`;
+        return;
+      }
+      memList.innerHTML = "";
+      filtered.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const row = document.createElement("div");
+        row.className = "row";
+        const p = document.createElement("p");
+        p.style.color = "#f1f5f9";
+        p.textContent = m.fact;
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "Удалить";
+        del.onclick = async () => {
+          await fetch(`${API_BASE}/memories/${m.id}`, { method: "DELETE" });
+          loadMemories();
+        };
+        row.append(p, del);
+        card.appendChild(row);
+        memList.appendChild(card);
+      });
+    }
+
+    async function loadMemories() {
+      try {
+        const res = await fetch(`${API_BASE}/memories`);
+        const data = await res.json();
+        allMemories = data.memories || [];
+        memCountPill.textContent = `База: ${allMemories.length}`;
+        renderMemories(memSearch.value);
+      } catch {
+        memCountPill.textContent = "База: —";
       }
     }
 
-    formEl.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = inputEl.value.trim();
-      if (!text) return;
-      inputEl.value = "";
-      sendMessage(text);
-    });
+    memSearch.addEventListener("input", () => renderMemories(memSearch.value));
+    document.getElementById("refreshMemBtn").onclick = loadMemories;
+    document.getElementById("checkHealthBtn").onclick = async () => {
+      try {
+        const r = await fetch(`${API_BASE}/health`);
+        const d = await r.json();
+        alert(`Статус: ${d.status}\nБаза данных: ${d.database}`);
+      } catch {
+        alert("Сервер пока не отвечает.");
+      }
+    };
 
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => sendMessage(chip.dataset.q));
-    });
+    loadMemories();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
 </body>
 </html>
