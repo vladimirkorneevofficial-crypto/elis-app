@@ -2,11 +2,24 @@
   "name": "ЭЛИС — Личный ИИ-помощник",
   "short_name": "Элис",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#060b14",
   "theme_color": "#060b14",
   "orientation": "portrait",
   "icons": [
+    {
+      "src": "./1797712849495.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./1797712849495.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
     {
       "src": "https://cdn-icons-png.flaticon.com/512/4712/4712109.png",
       "sizes": "512x512",
