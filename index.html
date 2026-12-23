@@ -431,7 +431,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ rating: "up", bot_reply: text }),
-          });
+          }).catch(() => {});
           upBtn.textContent = "👍 ✓";
         };
 
@@ -445,7 +445,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ rating: "down", comment: tip, bot_reply: text }),
-          });
+          }).catch(() => {});
           downBtn.textContent = "Запомнила ✓";
         };
 
@@ -458,6 +458,16 @@
       return div;
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 60000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = msgInput.value.trim();
@@ -468,22 +478,23 @@
       const wait = addMsg("Элис анализирует запрос...", "bot");
 
       try {
-        const res = await fetch(`${API_BASE}/chat`, {
+        const res = await fetchWithTimeout(`${API_BASE}/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: text }),
-        });
-        const data = await res.json();
+        }, 65000);
+        const data = await res.json().catch(() => ({}));
         wait.remove();
         if (!res.ok) {
           addMsg(data.detail || `Ошибка ${res.status}`, "bot");
         } else {
           addMsg(data.answer || data.reply || "Пустой ответ.", "bot", true);
-          setTimeout(loadMemories, 5000);
+          setTimeout(loadMemories, 3000);
         }
-      } catch {
+      } catch (err) {
         wait.remove();
-        addMsg("Сервер просыпается (30–50 сек). Повторите отправку.", "bot");
+        const reason = err?.name === "AbortError" ? "Таймаут ответа сервера." : "Ошибка сети / CORS.";
+        addMsg(`${reason} Проверьте /health или повторите отправку.`, "bot");
       } finally {
         sendBtn.disabled = false;
       }
@@ -491,7 +502,7 @@
 
     function renderMemories(filter = "") {
       const q = filter.toLowerCase();
-      const filtered = allMemories.filter((m) => m.fact.toLowerCase().includes(q));
+      const filtered = allMemories.filter((m) => String(m.fact || "").toLowerCase().includes(q));
       if (!filtered.length) {
         memList.innerHTML = `<div class="card"><p>Совпадений нет или база пуста.</p></div>`;
         return;
@@ -517,23 +528,18 @@
               return;
             }
             await loadMemories();
-          } catch {
-            alert("Сервер не отвечает при удалении.");
-          } finally {
-            del.disabled = false;
-          }
-        };
-        row.append(p, del);
-        card.appendChild(row);
-        memList.appendChild(card);
-      });
+            } catch {
+        alert("Сервер не отвечает на /health");
+      } finally {
+        checkHealthBtn.disabled = false;
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    async function loadMemories() {
-      if (refreshMemBtn) refreshMemBtn.disabled = true;
-      try {
-        const res = await fetch(`${API_BASE}/memories`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        allMemories = data.memories || [];
-        memCountPill.text
+    loadMemories();
+  </script>
+</body>
+</html>
