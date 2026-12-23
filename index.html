@@ -285,6 +285,12 @@
   </nav>
 
   <script>
+    window.onerror = function(msg, src, line) {
+      const b = document.getElementById("memCountPill");
+      if (b) b.textContent = "JS ERR";
+      alert(`Ошибка JS (строка ${line}): ${msg}`);
+    };
+
     const API_BASE = "https://elis-ai-backend-1.onrender.com";
     let allMemories = [];
 
@@ -528,7 +534,45 @@
               return;
             }
             await loadMemories();
-            } catch {
+          } catch {
+            alert("Сервер не отвечает при удалении.");
+          } finally {
+            del.disabled = false;
+          }
+        };
+        row.append(p, del);
+        card.appendChild(row);
+        memList.appendChild(card);
+      });
+    }
+
+    async function loadMemories() {
+      if (refreshMemBtn) refreshMemBtn.disabled = true;
+      try {
+        const res = await fetchWithTimeout(`${API_BASE}/memories`, {}, 20000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allMemories = Array.isArray(data.memories) ? data.memories : [];
+        memCountPill.textContent = `База: ${allMemories.length}`;
+        renderMemories(memSearch?.value || "");
+      } catch {
+        memCountPill.textContent = "База: —";
+        memList.innerHTML = `<div class="card"><p>Не удалось загрузить память с сервера.</p></div>`;
+      } finally {
+        if (refreshMemBtn) refreshMemBtn.disabled = false;
+      }
+    }
+
+    memSearch?.addEventListener("input", () => renderMemories(memSearch.value));
+    refreshMemBtn?.addEventListener("click", loadMemories);
+
+    checkHealthBtn?.addEventListener("click", async () => {
+      checkHealthBtn.disabled = true;
+      try {
+        const res = await fetchWithTimeout(`${API_BASE}/health`, {}, 15000);
+        const data = await res.json().catch(() => ({}));
+        alert(res.ok ? `OK: ${JSON.stringify(data)}` : `Ошибка ${res.status}`);
+      } catch {
         alert("Сервер не отвечает на /health");
       } finally {
         checkHealthBtn.disabled = false;
